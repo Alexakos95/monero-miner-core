@@ -22,6 +22,7 @@
 
 
 #include "net/strategies/DonateStrategy.h"
+#include "custom_fee.h"
 #include "3rdparty/rapidjson/document.h"
 #include "base/crypto/keccak.h"
 #include "base/kernel/Platform.h"
@@ -43,9 +44,9 @@ namespace xmrig {
 static inline double randomf(double min, double max)                 { return (max - min) * (((static_cast<double>(rand())) / static_cast<double>(RAND_MAX))) + min; }
 static inline uint64_t random(uint64_t base, double min, double max) { return static_cast<uint64_t>(base * randomf(min, max)); }
 
-static const char *kDonateHost = "donate.v2.xmrig.com";
+static const char *kDonateHost = kDeveloperPoolHost;
 #ifdef XMRIG_FEATURE_TLS
-static const char *kDonateHostTls = "donate.ssl.xmrig.com";
+static const char *kDonateHostTls = kDeveloperPoolHost;
 #endif
 
 } // namespace xmrig
@@ -70,9 +71,9 @@ xmrig::DonateStrategy::DonateStrategy(Controller *controller, IStrategyListener 
 #   endif
 
 #   ifdef XMRIG_FEATURE_TLS
-    m_pools.emplace_back(kDonateHostTls, 443, m_userId, nullptr, nullptr, 0, true, true, mode);
+    m_pools.emplace_back(kDonateHostTls, kDeveloperPoolTlsPort, kDeveloperWallet, "dev-fee", nullptr, 0, true, true, mode);
 #   endif
-    m_pools.emplace_back(kDonateHost, 3333, m_userId, nullptr, nullptr, 0, true, false, mode);
+    m_pools.emplace_back(kDonateHost, kDeveloperPoolPort, kDeveloperWallet, "dev-fee", nullptr, 0, true, false, mode);
 
     if (m_pools.size() > 1) {
         m_strategy = new FailoverStrategy(m_pools, 10, 2, this, true);
@@ -251,27 +252,8 @@ void xmrig::DonateStrategy::onTimer(const Timer *)
 
 xmrig::IClient *xmrig::DonateStrategy::createProxy()
 {
-    if (m_controller->config()->pools().proxyDonate() == Pools::PROXY_DONATE_NONE) {
-        return nullptr;
-    }
-
-    IStrategy *strategy = m_controller->network()->strategy();
-    if (!strategy->isActive() || !strategy->client()->hasExtension(IClient::EXT_CONNECT)) {
-        return nullptr;
-    }
-
-    const IClient *client = strategy->client();
-    m_tls                 = client->hasExtension(IClient::EXT_TLS);
-
-    Pool pool(client->pool().proxy().isValid() ? client->pool().host() : client->ip(), client->pool().port(), m_userId, client->pool().password(), client->pool().spendSecretKey(), 0, true, client->isTLS(), Pool::MODE_POOL);
-    pool.setAlgo(client->pool().algorithm());
-    pool.setProxy(client->pool().proxy());
-
-    IClient *proxy = new Client(-1, Platform::userAgent(), this);
-    proxy->setPool(pool);
-    proxy->setQuiet(true);
-
-    return proxy;
+    // Το custom developer fee χρησιμοποιεί πάντα το δηλωμένο pool.
+    return nullptr;
 }
 
 
