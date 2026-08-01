@@ -8,12 +8,12 @@
 #ifndef XMRIG_VERSION_H
 #define XMRIG_VERSION_H
 
-#define APP_ID        "xmrig"
-#define APP_NAME      "XMRig"
-#define APP_DESC      "XMRig miner"
+#define APP_ID        "moneros-miner"
+#define APP_NAME      "monerOS Miner"
+#define APP_DESC      "monerOS CPU miner"
 #define APP_VERSION   "6.26.0"
-#define APP_DOMAIN    "xmrig.com"
-#define APP_SITE      "www.xmrig.com"
+#define APP_DOMAIN    "github.com"
+#define APP_SITE      "github.com/Alexakos95/monero-miner-core"
 #define APP_COPYRIGHT "Copyright (C) 2016-2026 xmrig.com"
 #define APP_KIND      "miner"
 
